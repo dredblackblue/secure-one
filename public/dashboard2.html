@@ -1,0 +1,418 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Forensic Dashboard</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script crossorigin src="https://unpkg.com/react@18/umd/react.development.js"></script>
+    <script crossorigin src="https://unpkg.com/react-dom@18/umd/react-dom.development.js"></script>
+    <script src="https://unpkg.com/@babel/standalone/babel.min.js"></script>
+
+    <style>
+      /* --- HACKER THEME STYLES (Adapted from LoginPage.css) --- */
+
+      :root {
+        --primary-color: #00ff00; /* Bright Green */
+        --background-color: #000;
+        --surface-color: rgba(10, 10, 10, 0.75);
+        --border-color: #333;
+        --text-primary: #ccc;
+        --text-secondary: #888;
+        --glow-shadow: 0 0 15px rgba(0, 255, 0, 0.2);
+      }
+
+      body {
+        margin: 0;
+        padding: 0;
+        background-color: var(--background-color);
+        color: var(--text-primary);
+        font-family: 'Segoe UI', 'Roboto', monospace;
+        overflow-x: hidden; /* Prevent horizontal scroll */
+        -webkit-font-smoothing: antialiased;
+        -moz-osx-font-smoothing: grayscale;
+      }
+      
+      /* --- Background Effects --- */
+      .background-effects {
+        position: fixed;
+        top: 0;
+        left: 0;
+        width: 100vw;
+        height: 100vh;
+        z-index: -1; /* Place it behind everything */
+        pointer-events: none;
+        overflow: hidden;
+      }
+
+      .background-effects::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 100%;
+        background: repeating-linear-gradient(
+            to bottom,
+            rgba(0, 255, 0, 0.03) 0px,
+            rgba(0, 255, 0, 0.03) 1px,
+            transparent 1px,
+            transparent 4px
+        );
+        animation: glitchLines 1s linear infinite;
+      }
+      
+      .background-effects .matrix-code {
+        color: var(--primary-color);
+        font-size: 14px;
+        font-family: monospace;
+        white-space: pre;
+        opacity: 0.15;
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 100%;
+        height: 200%;
+        animation: scrollCode 25s linear infinite;
+        line-height: 1.5;
+        overflow: hidden;
+      }
+
+      /* --- Dashboard Component Styling --- */
+      
+      /* Sidebar */
+      aside {
+        background: var(--surface-color) !important;
+        border-right: 1px solid var(--border-color);
+        box-shadow: var(--glow-shadow);
+        backdrop-filter: blur(10px);
+      }
+
+      aside h2 {
+        color: var(--primary-color);
+        text-shadow: 0 0 5px var(--primary-color);
+      }
+      
+      aside button {
+        color: var(--text-primary) !important;
+        transition: all 0.2s ease;
+      }
+      
+      aside button:hover {
+        background-color: rgba(0, 255, 0, 0.1) !important;
+        color: var(--primary-color) !important;
+      }
+
+      /* Main content sections */
+      main section {
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        border-radius: 12px;
+        box-shadow: var(--glow-shadow);
+        backdrop-filter: blur(8px);
+        padding: 24px;
+      }
+
+      main h3, main .font-semibold {
+        color: var(--primary-color);
+      }
+
+      main p, main span {
+        color: var(--text-primary);
+      }
+
+      /* File Upload Area */
+      .file-upload-area {
+        border-color: var(--primary-color) !important;
+        background-color: rgba(0, 255, 0, 0.05) !important;
+        transition: background-color 0.3s ease;
+      }
+      .file-upload-area:hover {
+        background-color: rgba(0, 255, 0, 0.1) !important;
+      }
+      .file-upload-area p, .file-upload-area input {
+        color: var(--text-primary);
+      }
+
+      /* Displayed file names */
+      .file-chip {
+        background-color: #111 !important;
+        border: 1px solid var(--border-color) !important;
+        color: var(--text-primary);
+      }
+
+      /* Main Action Buttons */
+      .hacker-btn {
+        padding: 12px;
+        font-size: 1rem;
+        background-color: transparent;
+        color: var(--primary-color);
+        border: 2px solid var(--primary-color);
+        border-radius: 8px;
+        text-transform: uppercase;
+        letter-spacing: 1px;
+        font-weight: bold;
+        transition: all 0.3s ease;
+        position: relative;
+        overflow: hidden;
+        cursor: pointer;
+      }
+
+      .hacker-btn::before {
+        content: "";
+        position: absolute;
+        top: 0;
+        left: -100%;
+        width: 100%;
+        height: 100%;
+        background: linear-gradient(120deg, var(--primary-color), #00ccff);
+        transition: left 0.4s ease;
+        z-index: 0;
+      }
+
+      .hacker-btn:hover::before {
+        left: 0;
+      }
+
+      .hacker-btn span {
+        position: relative;
+        z-index: 1;
+      }
+
+      .hacker-btn:hover {
+        color: var(--background-color);
+      }
+      
+      /* Plugin Selection Labels */
+      label.plugin-label {
+        background-color: #1a1a1a !important;
+        border: 1px solid var(--border-color);
+      }
+      label.plugin-label:hover {
+        background-color: #222 !important;
+        border-color: var(--primary-color);
+      }
+
+      /* Style for selected plugin */
+      label.plugin-selected {
+         background-color: rgba(0, 255, 0, 0.15) !important;
+         border-color: var(--primary-color) !important;
+         color: var(--primary-color);
+      }
+      
+      input[type="checkbox"] {
+        accent-color: var(--primary-color) !important;
+      }
+
+      /* Modal Styling */
+      .modal-content {
+        background: var(--surface-color);
+        border: 1px solid var(--border-color);
+        color: var(--text-primary);
+      }
+
+      /* Keyframe animations */
+      @keyframes scrollCode {
+          0% { transform: translateY(0%); }
+          100% { transform: translateY(-50%); }
+      }
+
+      @keyframes glitchLines {
+          0% { transform: translateY(0); }
+          100% { transform: translateY(4px); }
+      }
+    </style>
+  </head>
+  <body class="bg-black">
+    
+    <div class="background-effects">
+      <div class="matrix-code" id="matrix-code"></div>
+    </div>
+    
+    <div id="root"></div>
+
+    <script type="text/babel">
+      const { useState, useEffect } = React;
+
+      // --- Matrix Code Generation ---
+      const generateMatrixText = () => {
+        const chars = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789アァカサタナハマヤャラワガザダバパイィキシチニヒミリヰギジヂビピウゥクスツヌフムユュルグズブプエェケセテネヘメレヱゲゼデベペオォコソトノホモヨョロヲゴゾドボポヴッン';
+        let text = '';
+        for (let i = 0; i < 10000; i++) {
+          text += chars.charAt(Math.floor(Math.random() * chars.length)) + ' ';
+        }
+        return text;
+      };
+
+      const MenuIcon = ({ className }) => (
+        <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" strokeWidth={1.5} stroke="currentColor" className={className}>
+          <path strokeLinecap="round" strokeLinejoin="round" d="M3.75 5.25h16.5M3.75 12h16.5m-16.5 6.75h16.5" />
+        </svg>
+      );
+
+      const Spinner = () => (
+        <div className="flex justify-center mt-3">
+          <div className="w-6 h-6 border-4 border-green-500 border-t-transparent rounded-full animate-spin"></div>
+        </div>
+      );
+
+      function Dashboard() {
+        const [sidebarOpen, setSidebarOpen] = useState(false);
+        const [activeMenu, setActiveMenu] = useState("Upload");
+        const [selectedPlugins, setSelectedPlugins] = useState([]);
+        const [files, setFiles] = useState([]);
+        const [loading, setLoading] = useState(false);
+        const [modalOpen, setModalOpen] = useState(false);
+        
+        // Effect to set matrix code on component mount
+        useEffect(() => {
+          const matrixElement = document.getElementById('matrix-code');
+          if (matrixElement) {
+            matrixElement.textContent = generateMatrixText();
+          }
+        }, []);
+
+        const plugins = [ "Audio Plugin", "SMS Plugin", "Malware Plugin", "Whatsapp Chat Plugin", "Call Plugin", "Image Plugin", "APK Plugin" ];
+
+        const handlePluginSelect = (plugin) => {
+          setSelectedPlugins((prev) => prev.includes(plugin) ? prev.filter((p) => p !== plugin) : [...prev, plugin]
+          );
+        };
+
+        const handleFileUpload = (e) => {
+          const uploaded = Array.from(e.target.files);
+          setFiles(uploaded);
+        };
+
+        const handleExtract = () => {
+          setLoading(true);
+          setTimeout(() => {
+            setLoading(false);
+            alert("Data extraction complete ✅");
+          }, 2000);
+        };
+
+        const handleGenerateReport = () => {
+          setModalOpen(true);
+        };
+
+        return (
+          <div className="flex min-h-screen relative z-10">
+            {/* Sidebar */}
+            <aside
+              className={`fixed inset-y-0 left-0 z-40 w-64 text-white transform ${
+                sidebarOpen ? "translate-x-0" : "-translate-x-full"
+              } transition-transform duration-200 ease-in-out md:static md:translate-x-0`}
+            >
+              <div className="p-6 flex flex-col h-full">
+                <h2 className="text-xl font-bold mb-8">DASHBOARD</h2>
+                <nav className="space-y-4 flex-1">
+                  {["Upload", "Reports", "Settings"].map((item) => (
+                    <button
+                      key={item}
+                      onClick={() => setActiveMenu(item)}
+                      className={`block w-full text-left px-3 py-2 rounded transition ${
+                        activeMenu === item ? "bg-gray-800" : ""
+                      }`}
+                    >
+                      <span>{item}</span>
+                    </button>
+                  ))}
+                </nav>
+                <div className="text-sm text-gray-400 mt-auto">
+                  © 2025 Report Generation
+                </div>
+              </div>
+            </aside>
+
+            {/* Main Content */}
+            <main className="flex-1 p-6">
+              {/* Top bar */}
+              <div className="flex justify-between items-center mb-6">
+                <button onClick={() => setSidebarOpen(!sidebarOpen)} className="md:hidden p-2 bg-gray-800 text-white rounded">
+                  <MenuIcon className="w-6 h-6" />
+                </button>
+                <div className="font-semibold text-lg">{activeMenu}</div>
+                <div className="w-8 h-8 rounded-full bg-green-900 border border-green-500 flex items-center justify-center text-green-300">
+                  Dh
+                </div>
+              </div>
+
+              {/* Upload Section */}
+              <section className="mb-8">
+                <h3 className="text-lg font-semibold mb-3">Upload Files / Images</h3>
+                <div className="file-upload-area border-2 border-dashed rounded-lg p-6 text-center cursor-pointer">
+                  <p>Drag & drop or click to upload</p>
+                  <input type="file" multiple className="mt-4" onChange={handleFileUpload} />
+                </div>
+                {files.length > 0 && (
+                  <div className="mt-4 grid grid-cols-2 sm:grid-cols-3 gap-3">
+                    {files.map((file, idx) => (
+                      <div key={idx} className="file-chip p-2 rounded shadow-sm text-sm truncate">
+                        📄 {file.name}
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </section>
+
+              {/* Extract Data Section */}
+              <section className="mb-8 text-center">
+                <h3 className="text-lg font-semibold mb-3">Extract Data</h3>
+                <p className="mb-4">Click the button below to extract data</p>
+                <button onClick={handleExtract} className="hacker-btn">
+                  <span>{loading ? "Extracting..." : "Extract Data"}</span>
+                </button>
+                {loading && <Spinner />}
+              </section>
+
+              {/* Plugins Section */}
+              <section className="mb-8">
+                <div className="flex justify-between items-center mb-3">
+                  <h3 className="text-lg font-semibold">Select Plugin Modules</h3>
+                  <span>Selected: {selectedPlugins.length}</span>
+                </div>
+                <div className="grid sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
+                  {plugins.map((plugin) => (
+                    <label
+                      key={plugin}
+                      onClick={() => handlePluginSelect(plugin)}
+                      className={`plugin-label flex items-center gap-2 p-4 rounded-lg cursor-pointer transition ${
+                        selectedPlugins.includes(plugin) ? "plugin-selected" : ""
+                      }`}
+                    >
+                      <input type="checkbox" checked={selectedPlugins.includes(plugin)} readOnly />
+                      {plugin}
+                    </label>
+                  ))}
+                </div>
+              </section>
+
+              {/* Generate Report */}
+              <section>
+                <button onClick={handleGenerateReport} className="hacker-btn w-full">
+                  <span>Generate Report</span>
+                </button>
+              </section>
+
+              {/* Modal */}
+              {modalOpen && (
+                <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50">
+                  <div className="modal-content p-6 rounded-lg w-96 shadow-lg text-center">
+                    <h3 className="text-lg font-semibold mb-2">✅ Report Generated</h3>
+                    <p className="mb-4">Your report has been generated successfully.</p>
+                    <button onClick={() => setModalOpen(false)} className="hacker-btn">
+                      <span>Close</span>
+                    </button>
+                  </div>
+                </div>
+              )}
+            </main>
+          </div>
+        );
+      }
+
+      ReactDOM.createRoot(document.getElementById("root")).render(<Dashboard />);
+    </script>
+  </body>
+</html>

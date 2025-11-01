@@ -1,0 +1,334 @@
+@import url("https://cdn.tailwindcss.com");
+
+:root {
+  --primary-color: #00ff00;
+  --background-color: #000;
+  --surface-color: rgba(10, 10, 10, 0.75);
+  --border-color: #333;
+  --text-primary: #ccc;
+  --text-secondary: #888;
+  --glow-shadow: 0 0 15px rgba(0, 255, 0, 0.3);
+}
+
+.dashboard2-body {
+  background-color: var(--background-color);
+  color: var(--text-primary);
+  font-family: "Segoe UI", "Roboto", monospace;
+  overflow-x: hidden;
+  min-height: 100vh;
+}
+
+.background-effects {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.background-effects::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: repeating-linear-gradient(
+    to bottom,
+    rgba(0, 255, 0, 0.03) 0px,
+    rgba(0, 255, 0, 0.03) 1px,
+    transparent 1px,
+    transparent 4px
+  );
+  animation: glitchLines 1s linear infinite;
+}
+
+.matrix-code {
+  color: var(--primary-color);
+  font-size: 14px;
+  opacity: 0.15;
+  white-space: pre;
+  line-height: 1.5;
+  animation: scrollCode 25s linear infinite;
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: 100%;
+}
+
+.dashboard-container {
+  display: flex;
+  height: 100vh;
+}
+
+/* Sidebar */
+.sidebar {
+  width: 16rem;
+  background: var(--surface-color);
+  border-right: 1px solid var(--border-color);
+  box-shadow: var(--glow-shadow);
+  transition: transform 0.3s ease;
+}
+
+.sidebar.open {
+  transform: translateX(0);
+}
+
+.sidebar-inner {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+  padding: 1.5rem;
+}
+
+.sidebar-title {
+  color: var(--primary-color);
+  font-weight: bold;
+  text-shadow: 0 0 5px var(--primary-color);
+  margin-bottom: 2rem;
+  text-align: center;
+}
+
+.sidebar-menu {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.sidebar-btn {
+  text-align: left;
+  color: var(--text-primary);
+  background: none;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  transition: all 0.2s ease;
+}
+.sidebar-btn:hover,
+.sidebar-btn.active {
+  background-color: rgba(0, 255, 0, 0.1);
+  color: var(--primary-color);
+}
+
+.sidebar-footer {
+  text-align: center;
+  font-size: 0.8rem;
+  color: var(--text-secondary);
+}
+
+/* Main */
+.main-content {
+  flex: 1;
+  padding: 2rem;
+  overflow-y: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 2rem;
+}
+
+.user-badge {
+  width: 2rem;
+  height: 2rem;
+  border: 1px solid var(--primary-color);
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--primary-color);
+  background-color: rgba(0, 255, 0, 0.1);
+}
+
+/* Center the Choose Data Source section */
+.source-options {
+  display: flex;
+  justify-content: center;   /* centers horizontally */
+  align-items: center;       /* centers vertically within section */
+  gap: 20px;                 /* spacing between buttons */
+  margin-top: 15px;
+}
+
+/* Optional: make the active button pop */
+.source-options .hacker-btn.active {
+  background-color: #00ffcc;
+  color: #000;
+  transform: scale(1.05);
+  transition: all 0.2s ease-in-out;
+}
+
+/* Optional: make inactive buttons a bit transparent */
+.source-options .hacker-btn.secondary {
+  opacity: 0.8;
+}
+
+/* Sections */
+.section {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  border-radius: 12px;
+  box-shadow: var(--glow-shadow);
+  backdrop-filter: blur(8px);
+  padding: 24px;
+  margin-bottom: 2rem;
+}
+
+.section-title {
+  color: var(--primary-color);
+  font-weight: 600;
+  margin-bottom: 1rem;
+}
+
+/* Upload */
+.file-upload-area {
+  border: 2px dashed var(--primary-color);
+  border-radius: 10px;
+  padding: 2rem;
+  text-align: center;
+  background-color: rgba(0, 255, 0, 0.05);
+  transition: all 0.3s ease;
+}
+.file-upload-area:hover {
+  background-color: rgba(0, 255, 0, 0.1);
+}
+
+.file-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  gap: 0.75rem;
+  margin-top: 1rem;
+}
+
+.file-chip {
+  background-color: #111;
+  border: 1px solid var(--border-color);
+  padding: 0.5rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+/* Buttons */
+.hacker-btn {
+  padding: 12px;
+  border: 2px solid var(--primary-color);
+  border-radius: 8px;
+  color: var(--primary-color);
+  font-weight: bold;
+  text-transform: uppercase;
+  background: transparent;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: all 0.3s ease;
+}
+
+.hacker-btn::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: -100%;
+  width: 100%;
+  height: 100%;
+  background: linear-gradient(120deg, var(--primary-color), #00ccff);
+  transition: left 0.4s ease;
+  z-index: 0;
+}
+.hacker-btn:hover::before {
+  left: 0;
+}
+.hacker-btn span {
+  position: relative;
+  z-index: 1;
+}
+.hacker-btn:hover {
+  color: #000;
+}
+
+/* Plugin grid */
+.plugin-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+}
+.plugin-label {
+  background-color: #1a1a1a;
+  border: 1px solid var(--border-color);
+  padding: 1rem;
+  border-radius: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  transition: all 0.2s ease;
+}
+.plugin-label:hover {
+  border-color: var(--primary-color);
+}
+.plugin-selected {
+  background-color: rgba(0, 255, 0, 0.15);
+  border-color: var(--primary-color);
+  color: var(--primary-color);
+}
+
+/* Spinner */
+.spinner {
+  width: 24px;
+  height: 24px;
+  border: 3px solid var(--primary-color);
+  border-top-color: transparent;
+  border-radius: 50%;
+  animation: spin 0.8s linear infinite;
+  margin: 0 auto;
+}
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* Modal */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background-color: rgba(0, 0, 0, 0.7);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 50;
+}
+.modal-content {
+  background: var(--surface-color);
+  border: 1px solid var(--border-color);
+  box-shadow: var(--glow-shadow);
+  border-radius: 12px;
+  padding: 2rem;
+  text-align: center;
+  width: 90%;
+  max-width: 400px;
+}
+.modal-content h3 {
+  color: var(--primary-color);
+  margin-bottom: 0.5rem;
+}
+.modal-content p {
+  margin-bottom: 1rem;
+}
+
+/* Animations */
+@keyframes scrollCode {
+  0% {
+    transform: translateY(0%);
+  }
+  100% {
+    transform: translateY(-50%);
+  }
+}
+@keyframes glitchLines {
+  0% {
+    transform: translateY(0);
+  }
+  100% {
+    transform: translateY(4px);
+  }
+}
